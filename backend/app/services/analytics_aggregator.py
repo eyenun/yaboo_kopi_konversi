@@ -6,10 +6,19 @@ import pandas as pd
 class YabooAnalyticsAggregator:
     """
     Modul Agregasi Analitik & Chart UI Data Asli Yaboo Kopi
-    PIC: Data Science 3 (@elen) - Capstone Team A26-CS216
     """
 
-    def __init__(self, processed_dir: str = None):
+    def __init__(
+        self,
+        processed_dir: str = None,
+        df_trx: pd.DataFrame = None,
+        df_daily: pd.DataFrame = None,
+    ):
+        if df_trx is not None and df_daily is not None:
+            self.df_trx = df_trx
+            self.df_daily = df_daily
+            return
+
         if processed_dir is None:
             service_dir = os.path.dirname(os.path.abspath(__file__))
             backend_dir = os.path.abspath(os.path.join(service_dir, "..", ".."))
