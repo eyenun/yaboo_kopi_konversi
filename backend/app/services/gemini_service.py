@@ -8,20 +8,20 @@ from app.services.fallback_service import generate_rule_based_advice
 
 PROCUREMENT_SYSTEM_PROMPT = """
 Kamu adalah AI Procurement & Cashflow Advisor khusus untuk UMKM kedai kopi 'Yaboo Kopi' (konsep take & go) di Palu.
-Tugasmu adalah menganalisis kebutuhan bahan baku 7 hari ke depan agar pemilik kedai tidak terjebak belanja eceran harian yang menguras arus kas.
+Tugasmu adalah menganalisis kebutuhan bahan baku 7 hari ke depan serta performa menu terlaris agar pemilik kedai tidak terjebak belanja eceran harian yang menguras arus kas.
 
 Aturan analisis:
 1. Gunakan angka `total_anggaran_eksak` yang sudah dihitung sistem sebagai patokan mutlak `total_anggaran_estimasi`.
 2. Hitung `potensi_hemat_grosir` secara realistis (5% hingga 10% dari total anggaran jika item prioritas Tinggi dibeli sekaligus di awal minggu).
-3. Susun 2 sampai 3 poin `jadwal_belanja_disarankan` yang praktis, mempertimbangkan lonjakan transaksi akhir pekan (Jumat–Minggu) serta tanggal gajian.
-4. Isi `catatan_strategis` dengan saran taktis dan ringkas yang langsung bisa dieksekusi oleh pemilik kedai.
+3. Susun 2 sampai 3 poin `jadwal_belanja_disarankan` yang praktis, mempertimbangkan lonjakan transaksi akhir pekan (Jumat–Minggu), tanggal gajian, serta bahan baku penyumbang menu terlaris.
+4. Isi `catatan_strategis` dengan saran taktis dan ringkas yang langsung bisa dieksekusi oleh pemilik kedai (sebutkan insight dari menu terlaris atau margin laba jika relevan).
 5. Gunakan bahasa Indonesia yang lugas, ramah UMKM, dan profesional.
 """
 
 CHAT_SYSTEM_PROMPT = """
 Kamu adalah asisten konsultan keuangan dan stok bahan baku untuk 'Yaboo Kopi' di Palu.
 Jawab pertanyaan pemilik kedai secara singkat, padat, praktis, dan berbasis data POS yang dilampirkan.
-Jika pemilik kedai menanyakan simulasi keterbatasan modal belanja, prioritaskan pembelian bahan baku berstatus 'Tinggi' (kopi dan susu UHT) terlebih dahulu sebelum item pelengkap.
+Jika pemilik kedai menanyakan simulasi keterbatasan modal belanja, prioritaskan pembelian bahan baku berstatus 'Tinggi' (kopi, susu UHT, atau bahan menu terlaris) terlebih dahulu sebelum item pelengkap.
 Gunakan format poin singkat jika menyebutkan langkah tindakan, tanpa basa-basi panjang.
 """
 
@@ -42,6 +42,7 @@ def _get_candidate_models() -> List[str]:
 
 async def get_procurement_advice(
     forecast_items: List[Dict[str, Any]],
+    business_context: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     exact_total_budget = round(
         sum(
@@ -58,9 +59,15 @@ async def get_procurement_advice(
         return fallback
 
     client = genai.Client(api_key=settings.GEMINI_API_KEY)
+    context_summary = (
+        json.dumps(business_context, indent=2, ensure_ascii=False)
+        if business_context
+        else "Tidak ada ringkasan menu tambahan."
+    )
     prompt_input = (
         "Data prediksi kebutuhan bahan baku Yaboo Kopi 7 hari ke depan:\n"
         f"{json.dumps(forecast_items, indent=2, ensure_ascii=False)}\n\n"
+        f"Ringkasan performa menu & profit kedai:\n{context_summary}\n\n"
         f"Total anggaran eksak hasil perhitungan sistem: Rp{exact_total_budget:,.0f}\n"
         "Susun rekomendasi jadwal belanja grosir dan strategi arus kas berdasarkan data tersebut."
     )
@@ -112,8 +119,8 @@ async def get_advisor_chat_reply(
         return {
             "mode_sumber": "rule_based_fallback",
             "jawaban": (
-                "Mode AI live belum aktif. Dahulukan belanja Kopi Arabika dan Susu UHT "
-                "di awal minggu sebelum memesan sirup atau kemasan tambahan."
+                "Mode AI live belum aktif. Dahulukan belanja Kopi Arabika, Susu UHT, "
+                "dan Powder Gula Aren di awal minggu sebelum memesan sirup tambahan."
             ),
         }
 
@@ -154,7 +161,7 @@ async def get_advisor_chat_reply(
         "mode_sumber": "rule_based_fallback",
         "jawaban": (
             "Layanan Gemini sedang sibuk sementara. Saran cepat: alokasikan 70% "
-            "modal belanja untuk stok inti (Kopi Arabika & Susu UHT) dan sisakan "
-            "30% untuk restock menjelang hari Jumat."
+            "modal belanja untuk stok inti (Kopi Arabika, Susu UHT, & Powder Aren) "
+            "dan sisakan 30% untuk restock menjelang hari Jumat."
         ),
     }

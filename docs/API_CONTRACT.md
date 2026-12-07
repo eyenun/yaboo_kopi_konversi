@@ -9,22 +9,40 @@ Base URL Lokal:
 ## 1. Analisis Transaksi POS & Prediksi Stok
 - **Endpoint:** `POST /api/v1/analyze-pos`
 - **Content-Type:** `multipart/form-data`
-- **Body Parameter:** `file` (berkas `.csv` dengan kolom minimal: `tanggal`, `nama_produk`, `qty`)
+- **Body Parameter:** `file` (berkas `.csv`, `.xlsx`, atau `.xls` ekspor POS Santai Scale)
 
 ### Response Sukses (`200 OK`)
 ```json
 {
   "status": "success",
-  "nama_file_diproses": "synthetic_pos_yaboo_1200.csv",
+  "nama_file_diproses": "rekap_per_transaksi_2026-11-23.xlsx",
   "total_omset_periode": 43009000.0,
+  "total_laba_bersih": 18450000.0,
   "rata_rata_harian": 318585.19,
   "skor_kualitas_data": 100.0,
-  "catatan_audit_pii": "Audit Privasi: 2 kolom PII (nama_pelanggan, no_hp_pelanggan) otomatis disanitasi.",
+  "catatan_audit_pii": "Audit Privasi: 2 kolom PII (pelanggan, kasir) otomatis disanitasi.",
   "tren_penjualan": [
     {
       "tanggal": "2026-07-01",
       "total_omset": 180000.0,
       "jumlah_transaksi": 6
+    }
+  ],
+  "top_menu": [
+    {
+      "nama_produk": "Kopi Susu Gula Aren",
+      "total_cup": 420,
+      "jumlah_transaksi": 310,
+      "total_omset_idr": 7560000,
+      "kontribusi_cup_pct": 35.4
+    }
+  ],
+  "metode_pembayaran": [
+    {
+      "metode_bayar": "QRIS",
+      "jumlah_transaksi": 650,
+      "total_nominal_idr": 24500000,
+      "persentase_trx": 54.2
     }
   ],
   "prediksi_kebutuhan_bahan": [
@@ -48,7 +66,6 @@ Base URL Lokal:
 ```
 
 ### Response Gagal Validasi (`400 Bad Request`)
-Dikembalikan jika format bukan `.csv` atau skor kebersihan data di bawah 85%:
 ```json
 {
   "detail": "Quality Gate GAGAL! Skor kualitas data 72.5% berada di bawah batas minimum 85.0%."
@@ -71,7 +88,6 @@ Dikembalikan jika format bukan `.csv` atau skor kebersihan data di bawah 85%:
   }
 }
 ```
-*(Catatan: `konteks_analisis` bersifat opsional—kirimkan objek hasil response `/analyze-pos` terakhir jika tersedia agar jawaban AI menyesuaikan angka stok kedai).*
 
 ### Response Sukses (`200 OK`)
 ```json

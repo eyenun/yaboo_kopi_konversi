@@ -35,6 +35,9 @@ class AnalysisResponse(BaseModel):
     rekomendasi_ai: AIAdviceOutput
     skor_kualitas_data: Optional[float] = None
     catatan_audit_pii: Optional[str] = None
+    total_laba_bersih: Optional[float] = None
+    top_menu: Optional[List[Dict[str, Any]]] = None
+    metode_pembayaran: Optional[List[Dict[str, Any]]] = None
 
 class ChatAdvisorRequest(BaseModel):
   pertanyaan: str = Field(
