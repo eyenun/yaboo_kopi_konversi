@@ -22,3 +22,5 @@ mobile_app/.flutter-plugins-dependencies
 .idea/
 .DS_Store
 Thumbs.db
+
+!backend/app/models/*.joblib
