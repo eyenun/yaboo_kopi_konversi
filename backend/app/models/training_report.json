@@ -1,0 +1,199 @@
+{
+  "model_name": "Ridge",
+  "feature_columns": [
+    "kopi_kg_lag1",
+    "kopi_kg_lag2",
+    "kopi_kg_lag3",
+    "kopi_kg_lag7",
+    "kopi_kg_roll7_mean",
+    "kopi_kg_roll7_std",
+    "kopi_kg_roll14_mean",
+    "susu_liter_lag1",
+    "susu_liter_lag2",
+    "susu_liter_lag3",
+    "susu_liter_lag7",
+    "susu_liter_roll7_mean",
+    "susu_liter_roll7_std",
+    "susu_liter_roll14_mean",
+    "krimer_kg_lag1",
+    "krimer_kg_lag2",
+    "krimer_kg_lag3",
+    "krimer_kg_lag7",
+    "krimer_kg_roll7_mean",
+    "krimer_kg_roll7_std",
+    "krimer_kg_roll14_mean",
+    "powder_aren_kg_lag1",
+    "powder_aren_kg_lag2",
+    "powder_aren_kg_lag3",
+    "powder_aren_kg_lag7",
+    "powder_aren_kg_roll7_mean",
+    "powder_aren_kg_roll7_std",
+    "powder_aren_kg_roll14_mean",
+    "sirup_liter_lag1",
+    "sirup_liter_lag2",
+    "sirup_liter_lag3",
+    "sirup_liter_lag7",
+    "sirup_liter_roll7_mean",
+    "sirup_liter_roll7_std",
+    "sirup_liter_roll14_mean",
+    "hari_ke",
+    "is_weekend",
+    "tanggal_bulan",
+    "is_payday"
+  ],
+  "targets": [
+    "target_kopi_kg_7d",
+    "target_susu_liter_7d",
+    "target_krimer_kg_7d",
+    "target_powder_aren_kg_7d",
+    "target_sirup_liter_7d"
+  ],
+  "metrics": {
+    "RandomForest": {
+      "per_target": {
+        "target_kopi_kg_7d": {
+          "mae": 0.5089576543209874,
+          "rmse": 0.6600880528876584,
+          "r2": -1.4051230611560648
+        },
+        "target_susu_liter_7d": {
+          "mae": 5.1033679012345825,
+          "rmse": 6.449684886014906,
+          "r2": -1.933480359398155
+        },
+        "target_krimer_kg_7d": {
+          "mae": 0.5002088888888894,
+          "rmse": 0.656623942444187,
+          "r2": -1.3756945886841763
+        },
+        "target_powder_aren_kg_7d": {
+          "mae": 0.35275370370370324,
+          "rmse": 0.4685999914046556,
+          "r2": -1.0231315419351428
+        },
+        "target_sirup_liter_7d": {
+          "mae": 0.4807438271604937,
+          "rmse": 0.5974502861956874,
+          "r2": -0.4254077876713367
+        }
+      },
+      "mean_r2": -1.232567467768975,
+      "mean_mae": 1.3892063950617313,
+      "mean_rmse": 1.7664894317894189
+    },
+    "GradientBoosting": {
+      "per_target": {
+        "target_kopi_kg_7d": {
+          "mae": 0.514142058216603,
+          "rmse": 0.6765715837123454,
+          "r2": -1.5267429594896043
+        },
+        "target_susu_liter_7d": {
+          "mae": 4.795225866187256,
+          "rmse": 6.263585974272339,
+          "r2": -1.7666376150694871
+        },
+        "target_krimer_kg_7d": {
+          "mae": 0.4871013623351633,
+          "rmse": 0.6568210917527195,
+          "r2": -1.3771213927586778
+        },
+        "target_powder_aren_kg_7d": {
+          "mae": 0.3561153673580865,
+          "rmse": 0.4691251956086379,
+          "r2": -1.0276691119930237
+        },
+        "target_sirup_liter_7d": {
+          "mae": 0.4695124457535831,
+          "rmse": 0.5804212140821023,
+          "r2": -0.3453092700746154
+        }
+      },
+      "mean_r2": -1.2086960698770817,
+      "mean_mae": 1.3244194199701385,
+      "mean_rmse": 1.729305011885629
+    },
+    "Ridge": {
+      "per_target": {
+        "target_kopi_kg_7d": {
+          "mae": 0.42166853300015,
+          "rmse": 0.5460479899156789,
+          "r2": -0.6458686885099891
+        },
+        "target_susu_liter_7d": {
+          "mae": 3.3389041451945554,
+          "rmse": 4.5807912239470445,
+          "r2": -0.4797460477102298
+        },
+        "target_krimer_kg_7d": {
+          "mae": 0.41660863854117997,
+          "rmse": 0.5501109728296941,
+          "r2": -0.6674691019547832
+        },
+        "target_powder_aren_kg_7d": {
+          "mae": 0.3943960801482352,
+          "rmse": 0.5121436032226849,
+          "r2": -1.4165905552576175
+        },
+        "target_sirup_liter_7d": {
+          "mae": 0.4733792065577685,
+          "rmse": 0.5698856721420589,
+          "r2": -0.296913636461686
+        }
+      },
+      "mean_r2": -0.7013176059788611,
+      "mean_mae": 1.0089913206883778,
+      "mean_rmse": 1.3517958924114324
+    }
+  },
+  "best_metrics": {
+    "per_target": {
+      "target_kopi_kg_7d": {
+        "mae": 0.42166853300015,
+        "rmse": 0.5460479899156789,
+        "r2": -0.6458686885099891
+      },
+      "target_susu_liter_7d": {
+        "mae": 3.3389041451945554,
+        "rmse": 4.5807912239470445,
+        "r2": -0.4797460477102298
+      },
+      "target_krimer_kg_7d": {
+        "mae": 0.41660863854117997,
+        "rmse": 0.5501109728296941,
+        "r2": -0.6674691019547832
+      },
+      "target_powder_aren_kg_7d": {
+        "mae": 0.3943960801482352,
+        "rmse": 0.5121436032226849,
+        "r2": -1.4165905552576175
+      },
+      "target_sirup_liter_7d": {
+        "mae": 0.4733792065577685,
+        "rmse": 0.5698856721420589,
+        "r2": -0.296913636461686
+      }
+    },
+    "mean_r2": -0.7013176059788611,
+    "mean_mae": 1.0089913206883778,
+    "mean_rmse": 1.3517958924114324
+  },
+  "train_rows": 105,
+  "test_rows": 27,
+  "total_rows": 132,
+  "final_model_trained_on": "all_rows_132",
+  "final_model_date_range": [
+    "2026-07-07",
+    "2026-11-15"
+  ],
+  "metrics_note": "Metrik di atas adalah metrik evaluasi pada test split kronologis (20 Okt-15 Nov). Model final dilatih ulang di semua 132 baris.",
+  "train_date_range": [
+    "2026-07-07",
+    "2026-10-19"
+  ],
+  "test_date_range": [
+    "2026-10-20",
+    "2026-11-15"
+  ],
+  "trained_at": "2026-12-07T14:37:47.181303+00:00"
+}
