@@ -1,8 +1,22 @@
 import 'package:flutter/material.dart';
 
+import 'models/analysis_response.dart';
+
+import 'pages/dashboard_page.dart';
+import 'pages/uploader_page.dart';
+import 'pages/financial_analytics_page.dart';
+import 'pages/stock_prediction_page.dart';
+import 'pages/ai_advisor_page.dart';
+
+import 'widgets/shared_widgets.dart';
+
 void main() {
   runApp(const YabooKopiApp());
 }
+
+// ============================================================
+// APP CONFIGURATION
+// ============================================================
 
 class YabooKopiApp extends StatelessWidget {
   const YabooKopiApp({super.key});
@@ -13,13 +27,17 @@ class YabooKopiApp extends StatelessWidget {
       title: 'Yaboo Kopi - AI Inventory & Cashflow',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.brown),
+        colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFFF26A21)),
         useMaterial3: true,
       ),
       home: const MainNavigationScreen(),
     );
   }
 }
+
+// ============================================================
+// MAIN NAVIGATION AND SHARED STATE
+// ============================================================
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -31,140 +49,151 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   int _selectedIndex = 0;
 
-  // 3 Skeleton Screen utama sesuai target Sprint 1 Project Plan
-  final List<Widget> _pages = const [
-    UploaderSkeletonPage(),   // Area Frontend & Data Wrangling (Ahmad & Gaida)
-    DashboardSkeletonPage(),  // Area Visualisasi Analitik (Tim DS)
-    AIAdvisorSkeletonPage(),  // Area Next-Gen AI Engineer (Nur Ainun)
-  ];
+  // Satu sumber data untuk seluruh halaman.
+  AnalysisResponse? _analysis;
+
+  void _updateAnalysis(AnalysisResponse result) {
+    setState(() {
+      _analysis = result;
+    });
+  }
+
+  Widget _buildSelectedPage() {
+    switch (_selectedIndex) {
+      case 0:
+        return DashboardPage(analysis: _analysis);
+
+      case 1:
+        return UploaderPage(
+          onAnalysisReady: _updateAnalysis,
+          hasAnalysis: _analysis != null,
+        );
+
+      case 2:
+        return FinancialAnalyticsPage(analysis: _analysis);
+
+      case 3:
+        return StockPredictionPage(analysis: _analysis);
+
+      case 4:
+        return AIAdvisorPage(analysis: _analysis);
+
+      default:
+        return DashboardPage(analysis: _analysis);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Yaboo Kopi Analytics'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        automaticallyImplyLeading: false,
+        toolbarHeight: 76,
+        backgroundColor: primaryColor,
+        foregroundColor: Colors.white,
+        elevation: 0,
+        titleSpacing: 16,
+        title: Row(
+          children: [
+            Container(
+              width: 46,
+              height: 46,
+              padding: const EdgeInsets.all(2),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
+                child: Image.asset(
+                  'assets/images/yaboo_logo.jpeg',
+                  width: 42,
+                  height: 42,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    return const Icon(Icons.coffee, color: primaryColor);
+                  },
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Yaboo Kopi',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'ANALYTICS PLATFORM',
+                    style: TextStyle(
+                      fontSize: 9,
+                      color: Colors.white,
+                      letterSpacing: 0.7,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: const [
+          Padding(
+            padding: EdgeInsets.only(right: 16),
+            child: Icon(
+              Icons.notifications_none,
+              color: Colors.white,
+              size: 24,
+            ),
+          ),
+        ],
       ),
-      body: _pages[_selectedIndex],
+      body: _buildSelectedPage(),
       bottomNavigationBar: NavigationBar(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: (int index) {
+        onDestinationSelected: (index) {
           setState(() {
             _selectedIndex = index;
           });
         },
+        backgroundColor: Colors.white,
+        indicatorColor: const Color(0xFFFCEFE5),
+        elevation: 3,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: const [
           NavigationDestination(
-            icon: Icon(Icons.upload_file),
-            label: 'Upload CSV',
+            icon: Icon(Icons.dashboard_outlined),
+            selectedIcon: Icon(Icons.dashboard),
+            label: 'Dashboard',
           ),
           NavigationDestination(
-            icon: Icon(Icons.bar_chart),
-            label: 'Dasbor',
+            icon: Icon(Icons.upload_file_outlined),
+            selectedIcon: Icon(Icons.upload_file),
+            label: 'Upload',
           ),
           NavigationDestination(
-            icon: Icon(Icons.smart_toy),
+            icon: Icon(Icons.account_balance_wallet_outlined),
+            selectedIcon: Icon(Icons.account_balance_wallet),
+            label: 'Analitik',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.inventory_2_outlined),
+            selectedIcon: Icon(Icons.inventory_2),
+            label: 'Prediksi',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.smart_toy_outlined),
+            selectedIcon: Icon(Icons.smart_toy),
             label: 'AI Advisor',
           ),
         ],
-      ),
-    );
-  }
-}
-
-// 1. SKELETON HALAMAN UPLOADER CSV
-class UploaderSkeletonPage extends StatelessWidget {
-  const UploaderSkeletonPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.cloud_upload_outlined, size: 64, color: Colors.brown),
-            const SizedBox(height: 16),
-            const Text(
-              'Unggah Data Transaksi POS',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Pilih berkas CSV dari POS Santai Scale untuk analisis stok & arus kas.',
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 20),
-            ElevatedButton.icon(
-              onPressed: () {
-                // TODO (Ahmad Jayadi): Integrasi package file_picker & HTTP MultipartRequest
-              },
-              icon: const Icon(Icons.folder_open),
-              label: const Text('Pilih File CSV'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// 2. SKELETON HALAMAN DASBOR ANALITIK & PREDIKSI STOK
-class DashboardSkeletonPage extends StatelessWidget {
-  const DashboardSkeletonPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.insights, size: 64, color: Colors.brown),
-            SizedBox(height: 16),
-            Text(
-              'Dasbor Analitik & Prediksi Stok',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 8),
-            Text(
-              'Area widget grafik tren penjualan harian & estimasi stok 7-14 hari.',
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// 3. SKELETON HALAMAN AI ADVISOR (AREA KERJA NUR AINUN)
-class AIAdvisorSkeletonPage extends StatelessWidget {
-  const AIAdvisorSkeletonPage({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const Center(
-      child: Padding(
-        padding: EdgeInsets.all(24.0),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.auto_awesome, size: 64, color: Colors.brown),
-            SizedBox(height: 16),
-            Text(
-              'AI Advisor Perencanaan Belanja',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            SizedBox(height: 8),
-            Text(
-              'Rekomendasi jadwal & anggaran belanja mingguan berbasis Gemini API.',
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
       ),
     );
   }
