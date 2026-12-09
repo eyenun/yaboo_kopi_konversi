@@ -12,24 +12,37 @@
 
 ### 2. Diagram Alur Transformasi Proses Bisnis
 
+### Diagram Alur Transformasi Digitalisasi (*To-Be*)
+
 ```mermaid
-flowchart TB
-    subgraph AsIs["Kondisi Saat Ini (As-Is)"]
-        direction TB
-        A1["1. Transaksi dicatat di POS Santai Scale<br/>& stok dicatat manual di buku album"]
-        A2["2. Pemilik memantau stok fisik menipis<br/>secara manual & instingtif"]
-        A3["3. Belanja bahan baku harian mendadak<br/>(hand-to-mouth) tanpa jadwal"]
-        A4["4. Rekapitulasi keuangan manual,<br/>hilang peluang diskon grosir & arus kas tidak stabil"]
-        A1 --> A2 --> A3 --> A4
+flowchart TD
+    subgraph S1["1. Tahap Input & Validasi Data (Pemilik / Frontend)"]
+        A["Pemilik Kedai (Kak Dani) mengekspor<br/>data transaksi harian dari POS Santai Scale"] --> B["Unggah berkas CSV ke<br/>Antarmuka Web Dasbor"]
+        B --> C{"Validasi Format<br/>Berkas CSV"}
+        C -- "Tidak Valid<br/>(Non-CSV / Kolom Rusak)" --> D["Tampilkan peringatan:<br/>'Format berkas tidak sesuai'"]
+        D -.-> B
     end
 
-    subgraph ToBe["Kondisi yang Dirancang (To-Be)"]
-        direction TB
-        B1["1. Pemilik mengunggah file CSV<br/>transaksi POS Santai Scale ke Web App"]
-        B2["2. Sistem mengolah data menjadi dasbor<br/>visualisasi penjualan & ringkasan keuangan"]
-        B3["3. Model ML (Demand Forecasting) memprediksi<br/>kebutuhan stok 7-14 hari ke depan"]
-        B4["4. AI Advisor (Gemini API) menyusun<br/>jadwal & estimasi anggaran belanja mingguan"]
-        B5["5. Pengadaan terstruktur, peluang diskon grosir,<br/>waktu pemilik hemat & arus kas stabil"]
-        B1 --> B2 --> B3 --> B4 --> B5
+    subgraph S2["2. Tahap Pemrosesan Analitik & AI (Backend FastAPI)"]
+        C -- "Valid" --> E["REST API Backend (FastAPI)<br/>menerima & meneruskan data"]
+        E --> F["Modul Data Science:<br/>Data Wrangling & Agregasi Keuangan"]
+        F --> G["Model ML (Demand Forecasting):<br/>Prediksi kebutuhan stok 7–14 hari ke depan<br/>(kopi, susu, sirup)"]
+        G --> H{"Integrasi Modul Gen AI<br/>(Gemini API + System Prompt)"}
+        H -- "Berhasil" --> I["AI Advisor merumuskan narasi jadwal<br/>& estimasi anggaran belanja mingguan"]
+        H -- "Timeout / Rate Limit" --> J["Mekanisme Fallback Backend:<br/>Rekomendasi berbasis pola aturan<br/>(Rule-Based) & opsi Retry"]
+    end
+
+    subgraph S3["3. Tahap Penyajian & Transformasi Operasional"]
+        F --> K["Dasbor Web Interaktif:<br/>Grafik tren penjualan harian,<br/>ringkasan keuangan, prediksi stok & rencana belanja"]
+        I --> K
+        J --> K
+        K --> L["Kak Dani mengeksekusi belanja bahan baku<br/>secara terstruktur & berkala (mingguan)"]
+        L --> M["Dampak Bisnis:<br/>Arus kas stabil, peluang diskon grosir,<br/>& waktu operasional pemilik lebih efisien"]
     end
 ```
+
+Alur transformasi digitalisasi (*To-Be*) di atas mencakup tiga tahapan utama yang saling terintegrasi:
+
+* **Tahap Input & Validasi Data:** Menggantikan rekapitulasi manual dengan mengunggah ekspor CSV transaksi POS Santai Scale ke aplikasi web, dilengkapi validasi format otomatis sebelum diproses lebih lanjut.
+* **Tahap Pemrosesan Analitik & AI:** Backend FastAPI mengorkestrasi pembersihan data, kalkulasi model *Demand Forecasting* untuk memproyeksikan stok 7–14 hari ke depan, serta penerjemahan angka prediksi menjadi jadwal dan anggaran belanja mingguan melalui Gemini API (dengan cadangan *rule-based fallback* jika terjadi *timeout* atau *rate limit*).
+* **Tahap Penyajian & Transformasi Operasional:** Seluruh hasil analitik dan rekomendasi disajikan pada dasbor interaktif sebagai dasar bagi pemilik kedai (Kak Dani) untuk beralih dari pembelian harian (*hand-to-mouth*) ke pengadaan mingguan yang terukur, sehingga menekan pemborosan biaya dan menstabilkan arus kas.
